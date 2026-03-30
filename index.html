@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pricing — Choose Your Plan</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #0a0a0f;
+      color: #c8c5be;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ── Animated gradient background ── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -40%;
+      left: -20%;
+      width: 70%;
+      height: 70%;
+      background: radial-gradient(circle, rgba(120, 80, 200, 0.25) 0%, transparent 65%);
+      filter: blur(100px);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -30%;
+      right: -15%;
+      width: 65%;
+      height: 65%;
+      background: radial-gradient(circle, rgba(200, 160, 60, 0.18) 0%, transparent 60%);
+      filter: blur(100px);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bg-orb {
+      position: fixed;
+      width: 40%;
+      height: 40%;
+      border-radius: 50%;
+      filter: blur(120px);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bg-orb.orb-1 {
+      top: 20%;
+      right: 10%;
+      background: rgba(60, 130, 200, 0.12);
+    }
+
+    .bg-orb.orb-2 {
+      bottom: 15%;
+      left: 15%;
+      background: rgba(180, 100, 220, 0.1);
+    }
+
+    /* ── Noise texture overlay ── */
+    .noise-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 256px 256px;
+    }
+
+    /* ── Main content with frosted glass ── */
+    .glass-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 980px;
+      margin: 48px auto;
+      padding: 56px 52px 60px;
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(40px) saturate(1.4);
+      -webkit-backdrop-filter: blur(40px) saturate(1.4);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 20px;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+        0 24px 80px rgba(0, 0, 0, 0.4),
+        0 8px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    /* ── Header ── */
+    .page-eyebrow {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.35em;
+      color: rgba(200, 170, 100, 0.7);
+      margin-bottom: 16px;
+    }
+
+    .page-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: #eae6dc;
+      margin-bottom: 10px;
+      line-height: 1.1;
+    }
+
+    .page-subtitle {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 400;
+      color: rgba(180, 176, 168, 0.7);
+      margin-bottom: 52px;
+      max-width: 420px;
+      line-height: 1.7;
+    }
+
+    /* ── Pricing table wrapper ── */
+    .pricing-table {
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      padding-top: 0;
+    }
+
+    /* ── Plan header row ── */
+    .plan-headers {
+      display: flex;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 30px 0 26px;
+    }
+
+    .plan-headers .plan-col {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .plan-headers .col-basic {
+      width: 30%;
+      padding-right: 22px;
+      text-align: left;
+    }
+
+    .plan-headers .col-pro {
+      width: 40%;
+      padding: 0 26px;
+      text-align: center;
+      border-left: 1px solid rgba(255, 255, 255, 0.07);
+      border-right: 1px solid rgba(255, 255, 255, 0.07);
+      position: relative;
+      top: -8px;
+      background: linear-gradient(180deg, rgba(200, 170, 100, 0.06) 0%, transparent 100%);
+      padding-top: 18px;
+      padding-bottom: 14px;
+      margin-top: -18px;
+      margin-bottom: -14px;
+    }
+
+    .plan-headers .col-premium {
+      width: 30%;
+      padding-left: 22px;
+      text-align: right;
+    }
+
+    .plan-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: rgba(160, 156, 148, 0.6);
+      margin-bottom: 12px;
+    }
+
+    .col-pro .plan-name {
+      color: rgba(200, 170, 100, 0.9);
+    }
+
+    .plan-price {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      color: #eae6dc;
+      margin-bottom: 6px;
+      line-height: 1;
+    }
+
+    .col-basic .plan-price {
+      font-size: 2.2rem;
+      letter-spacing: -0.02em;
+    }
+
+    .col-pro .plan-price {
+      font-size: 3rem;
+      letter-spacing: -0.04em;
+      color: #fff;
+    }
+
+    .col-premium .plan-price {
+      font-size: 2.4rem;
+      letter-spacing: -0.02em;
+      margin-top: 4px;
+    }
+
+    .plan-currency {
+      font-size: 0.5em;
+      font-weight: 500;
+      vertical-align: super;
+      margin-right: 2px;
+      opacity: 0.6;
+    }
+
+    .plan-period {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: rgba(160, 156, 148, 0.5);
+    }
+
+    .plan-tagline {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: rgba(160, 156, 148, 0.5);
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    .col-pro .plan-tagline {
+      color: rgba(200, 170, 100, 0.7);
+      font-weight: 500;
+    }
+
+    /* ── Feature rows ── */
+    .feature-group-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.58rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: rgba(160, 156, 148, 0.35);
+      padding: 24px 0 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .feature-row {
+      display: flex;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      align-items: center;
+      padding: 15px 0;
+    }
+
+    .feature-row:nth-child(odd) {
+      padding: 17px 0;
+    }
+
+    .feature-row:nth-child(3n) {
+      padding: 13px 0;
+    }
+
+    .feature-row.indent {
+      padding-left: 20px;
+    }
+
+    .feature-row .feat-label {
+      width: 40%;
+      padding-right: 16px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: rgba(200, 196, 188, 0.75);
+    }
+
+    .feature-row .feat-label small {
+      display: block;
+      font-size: 0.7rem;
+      color: rgba(160, 156, 148, 0.4);
+      margin-top: 3px;
+      font-weight: 400;
+    }
+
+    .feature-row .feat-basic {
+      width: 20%;
+      padding-right: 12px;
+      text-align: left;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      color: rgba(160, 156, 148, 0.45);
+    }
+
+    .feature-row .feat-pro {
+      width: 20%;
+      padding: 0 12px;
+      text-align: center;
+      border-left: 1px solid rgba(255, 255, 255, 0.04);
+      border-right: 1px solid rgba(255, 255, 255, 0.04);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      color: rgba(220, 216, 208, 0.85);
+      font-weight: 500;
+    }
+
+    .feature-row .feat-premium {
+      width: 20%;
+      padding-left: 12px;
+      text-align: right;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      color: rgba(160, 156, 148, 0.45);
+    }
+
+    .check {
+      color: #5cba7a;
+      font-weight: 700;
+    }
+
+    .dash {
+      color: rgba(160, 156, 148, 0.2);
+    }
+
+    .star {
+      color: rgba(200, 170, 100, 0.8);
+    }
+
+    .pro-highlight {
+      color: #eae6dc;
+      font-weight: 500;
+    }
+
+    .feat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    /* ── CTA row ── */
+    .cta-row {
+      display: flex;
+      padding: 30px 0 0;
+      margin-top: 6px;
+    }
+
+    .cta-row .cta-col {
+      display: flex;
+      align-items: flex-start;
+    }
+
+    .cta-row .cta-basic {
+      width: 30%;
+      padding-right: 22px;
+    }
+
+    .cta-row .cta-pro {
+      width: 40%;
+      padding: 0 26px;
+      text-align: center;
+      border-left: 1px solid rgba(255, 255, 255, 0.07);
+      border-right: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .cta-row .cta-premium {
+      width: 30%;
+      padding-left: 22px;
+      text-align: right;
+    }
+
+    .cta-btn {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      padding: 11px 24px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: transparent;
+      color: rgba(200, 196, 188, 0.6);
+      cursor: pointer;
+      display: inline-block;
+      text-decoration: none;
+      border-radius: 8px;
+    }
+
+    .cta-btn:hover {
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #eae6dc;
+    }
+
+    .cta-btn.primary {
+      border-color: rgba(200, 170, 100, 0.6);
+      background: linear-gradient(135deg, rgba(200, 170, 100, 0.2) 0%, rgba(200, 170, 100, 0.08) 100%);
+      color: #e8d9a8;
+    }
+
+    .cta-btn.primary:hover {
+      border-color: rgba(200, 170, 100, 0.9);
+      background: linear-gradient(135deg, rgba(200, 170, 100, 0.3) 0%, rgba(200, 170, 100, 0.12) 100%);
+    }
+
+    .cta-premium .cta-btn {
+      margin-left: auto;
+    }
+
+    /* ── Footer note ── */
+    .footer-note {
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .footer-note p {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 400;
+      color: rgba(160, 156, 148, 0.4);
+      line-height: 1.75;
+    }
+
+    .footer-note p strong {
+      font-weight: 500;
+      color: rgba(160, 156, 148, 0.55);
+    }
+
+    .footer-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 18px;
+      padding-left: 2px;
+      padding-right: 6px;
+    }
+
+    .footer-meta span {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.58rem;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: rgba(160, 156, 148, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="noise-overlay"></div>
+
+  <div class="glass-shell">
+
+    <div class="page-eyebrow">Simple, transparent pricing</div>
+    <h1 class="page-title">Choose your plan</h1>
+    <p class="page-subtitle">Start free. Scale when you're ready. No hidden fees, no surprises.</p>
+
+    <div class="pricing-table">
+
+      <!-- Plan Headers -->
+      <div class="plan-headers">
+        <div class="plan-col col-basic">
+          <div class="plan-name">Basic</div>
+          <div class="plan-price"><span class="plan-currency">&#8377;</span>0</div>
+          <div class="plan-period">Free forever</div>
+          <div class="plan-tagline">For individuals getting started</div>
+        </div>
+        <div class="plan-col col-pro">
+          <div class="plan-name">Pro</div>
+          <div class="plan-price"><span class="plan-currency">&#8377;</span>2,399</div>
+          <div class="plan-period">per month</div>
+          <div class="plan-tagline">Most popular for growing teams</div>
+        </div>
+        <div class="plan-col col-premium">
+          <div class="plan-name">Premium</div>
+          <div class="plan-price"><span class="plan-currency">&#8377;</span>6,499</div>
+          <div class="plan-period">per month</div>
+          <div class="plan-tagline">For organizations at scale</div>
+        </div>
+      </div>
+
+      <!-- Feature Group: Core -->
+      <div class="feature-group-label">Core</div>
+
+      <div class="feature-row">
+        <div class="feat-label">Users included</div>
+        <div class="feat-basic feat-value">1</div>
+        <div class="feat-pro feat-value pro-highlight">10</div>
+        <div class="feat-premium feat-value">Unlimited</div>
+      </div>
+
+      <div class="feature-row">
+        <div class="feat-label">Projects <small>Active at a time</small></div>
+        <div class="feat-basic feat-value">3</div>
+        <div class="feat-pro feat-value pro-highlight">25</div>
+        <div class="feat-premium feat-value">Unlimited</div>
+      </div>
+
+      <div class="feature-row indent">
+        <div class="feat-label">Storage</div>
+        <div class="feat-basic feat-value">500 MB</div>
+        <div class="feat-pro feat-value pro-highlight">50 GB</div>
+        <div class="feat-premium feat-value">500 GB</div>
+      </div>
+
+      <div class="feature-row">
+        <div class="feat-label">API access</div>
+        <div class="feat-basic"><span class="dash">—</span></div>
+        <div class="feat-pro"><span class="check">✓</span></div>
+        <div class="feat-premium"><span class="check">✓</span></div>
+      </div>
+
+      <!-- Feature Group: Collaboration -->
+      <div class="feature-group-label">Collaboration</div>
+
+      <div class="feature-row">
+        <div class="feat-label">Shared workspaces</div>
+        <div class="feat-basic"><span class="dash">—</span></div>
+        <div class="feat-pro"><span class="check">✓</span></div>
+        <div class="feat-premium"><span class="check">✓</span></div>
+      </div>
+
+      <div class="feature-row">
+        <div class="feat-label">Real-time editing</div>
+        <div class="feat-basic"><span class="dash">—</span></div>
+        <div class="feat-pro"><span class="star">✓</span> <span class="pro-highlight">Basic</span></div>
+        <div class="feat-premium"><span class="check">✓</span> Advanced</div>
+      </div>
+
+      <div class="feature-row indent">
+        <div class="feat-label">Guest access <small>Read-only links</small></div>
+        <div class="feat-basic"><span class="dash">—</span></div>
+        <div class="feat-pro"><span class="check">✓</span></div>
+        <div class="feat-premium"><span class="check">✓</span></div>
+      </div>
+
+      <div class="feature-row">
+        <div class="feat-label">Comment threads</div>
+        <div class="feat-basic"><span class="check">✓</span></div>
+        <div class="feat-pro"><span class="check">✓</span></div>
+        <div class="feat-premium"><span class="check">✓</span></div>
+      </div>
+
+      <!-- Feature Group: Security -->
+      <div class="feature-group-label">Security &amp; Support</div>
+
+      <div class="feature-row">
+        <div class="feat-label">SSL encryption</div>
+        <div class="feat-basic"><span class="check">✓</span></div>
+        <div class="feat-pro"><span class="check">✓</span></div>
+        <div class="feat-premium"><span class="check">✓</span></div>
+      </div>
+
+      <div class="feature-row">
+        <div class="feat-label">SSO integration</div>
+        <div class="feat-basic"><span class="dash">—</span></div>
+        <div class="feat-pro"><span class="dash">—</span></div>
+        <div class="feat-premium"><span class="check">✓</span></div>
+      </div>
+
+      <div class="feature-row indent">
+        <div class="feat-label">Audit log <small>Retention period</small></div>
+        <div class="feat-basic"><span class="dash">—</span></div>
+        <div class="feat-pro"><span class="star">✓</span> <span class="pro-highlight">90 days</span></div>
+        <div class="feat-premium"><span class="check">✓</span> 1 year</div>
+      </div>
+
+      <div class="feature-row">
+        <div class="feat-label">Support</div>
+        <div class="feat-basic">Community</div>
+        <div class="feat-pro pro-highlight">Email</div>
+        <div class="feat-premium">Priority</div>
+      </div>
+
+      <div class="feature-row">
+        <div class="feat-label">Uptime SLA</div>
+        <div class="feat-basic"><span class="dash">—</span></div>
+        <div class="feat-pro feat-value pro-highlight">99.5%</div>
+        <div class="feat-premium feat-value">99.99%</div>
+      </div>
+
+      <!-- CTA Row -->
+      <div class="cta-row">
+        <div class="cta-col cta-basic">
+          <a href="#" class="cta-btn">Get started</a>
+        </div>
+        <div class="cta-col cta-pro">
+          <a href="#" class="cta-btn primary">Start free trial</a>
+        </div>
+        <div class="cta-col cta-premium">
+          <a href="#" class="cta-btn">Contact sales</a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer-note">
+      <p><strong>All prices billed annually.</strong> Monthly billing available at a 15% premium. Prices exclude applicable GST. Plans can be cancelled or changed at any time.</p>
+      <div class="footer-meta">
+        <span>Last updated March 2026</span>
+        <span>v2.4</span>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>
